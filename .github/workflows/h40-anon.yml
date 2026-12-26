@@ -1,0 +1,64 @@
+name: H40 anonymous localhost sandbox barrier
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: h40-anonymous-barrier
+  cancel-in-progress: false
+
+jobs:
+  anonymous:
+    # Public standard compute is free. Private/larger/container jobs are excluded.
+    if: github.event_name == 'workflow_dispatch' && github.event.repository.private == false && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read only this anonymous source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Verify source and install locked Node dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --strict --check SHA256SUMS >/dev/null
+          umask 077
+          : > "$RUNNER_TEMP/h40-npm-user"
+          : > "$RUNNER_TEMP/h40-npm-global"
+          (umask 022; env -i PATH="$PATH" npm ci --ignore-scripts --omit=optional --no-audit --no-fund \
+            --registry=https://registry.npmjs.org --strict-ssl=true \
+            --userconfig="$RUNNER_TEMP/h40-npm-user" --globalconfig="$RUNNER_TEMP/h40-npm-global" \
+            --cache="$RUNNER_TEMP/h40-npm-cache")
+
+      - name: Prepare the dedicated anonymous service
+        shell: bash
+        run: |
+          set -euo pipefail
+          h40_node=$(node -p 'process.execPath')
+          sudo sh ./prepare-runner.sh "$h40_node"
+
+      - name: Run one private-loopback barrier
+        shell: bash
+        run: sudo systemctl start h40-anon.service
+
+      - name: Publish finite result in the job log and summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if sudo test -f /var/lib/h40-anon/result.json; then
+            sudo cat /var/lib/h40-anon/result.json
+            {
+              printf '%s\n' '```json'
+              sudo cat /var/lib/h40-anon/result.json
+              printf '%s\n' '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            printf '%s\n' '{"verified":false,"reason":"service_result_unavailable","cleanupStatus":"unknown"}' | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          sudo systemctl show h40-anon.service -p ActiveState -p SubState -p Result -p ExecMainStatus

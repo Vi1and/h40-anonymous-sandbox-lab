@@ -1,0 +1,50 @@
+{
+  "purpose": "anonymous Chrome localhost CI fixture",
+  "parentManifestSha256": "43e90919b2a7b15038a3cb1ed8a3e30e4e340b807890d774c9d1af736a8d4977",
+  "changes": "fixed stock Ubuntu Google Chrome executable/helper paths only",
+  "files": [
+    {
+      "path": "fixture.cjs",
+      "bytes": 12604,
+      "sha256": "ef0d6526693517fe7781aa895c10d21f84605c50ae20ec2756b9eee68907069f"
+    },
+    {
+      "path": "fixture.test.cjs",
+      "bytes": 2971,
+      "sha256": "d5aa7ec1663b109f482a497faa2501c0d423dd1778e006902a7bb8ad537b1e96"
+    },
+    {
+      "path": "launch-diagnostics.cjs",
+      "bytes": 8256,
+      "sha256": "c65d08dca73f311ebc5d8b264a768cbc3d14b77f1d6fa144670285a439b08b2e"
+    },
+    {
+      "path": "launch-diagnostics.test.cjs",
+      "bytes": 8514,
+      "sha256": "c6c62ec11bf40d7fb803e94460e7e5e405d74f39d915aae6c9c45551afa93584"
+    },
+    {
+      "path": "request-evidence.cjs",
+      "bytes": 1963,
+      "sha256": "656420465be8c25e4dfa0dd848e40bea30bc086a7c09e4feff89dbb5143ce18b"
+    },
+    {
+      "path": "request-evidence.test.cjs",
+      "bytes": 2452,
+      "sha256": "46b85bcecf14b985653b5bfbc2e4f066b302333a8b11172d16725b1291d8f5f9"
+    },
+    {
+      "path": "verdict.cjs",
+      "bytes": 2078,
+      "sha256": "0267306f9bbc159e21e006710ca5c41bb8d55ee81c694baff8c0561a9c452fef"
+    },
+    {
+      "path": "verdict.test.cjs",
+      "bytes": 2617,
+      "sha256": "253c2aa587b8945d0bb1e133b6aac9bb95819fc542cb65714a47aae474495142"
+    }
+  ],
+  "accountsAllowed": false,
+  "paymentsAllowed": false,
+  "browserAttemptsMax": 1
+}

@@ -1,0 +1,30 @@
+[Unit]
+Description=H40 anonymous GitHub-hosted VM barrier - one attempt
+ConditionPathIsDirectory=/opt/h40-anon/lab
+
+[Service]
+Type=oneshot
+User=h40-anon
+Group=h40-anon
+WorkingDirectory=/opt/h40-anon
+ExecStart=/opt/h40-anon/runtime-node /opt/h40-anon/run-once.cjs
+StateDirectory=h40-anon
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/h40-anon
+MemoryMax=2G
+CPUQuota=200%
+TasksMax=256
+TimeoutStartSec=90s
+TimeoutStopSec=5s
+KillMode=control-group
+Restart=no
+StandardOutput=null
+StandardError=null

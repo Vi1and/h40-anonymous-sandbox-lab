@@ -1,0 +1,8 @@
+{
+  "name": "h40-native-vm-anon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Independent anonymous H40 localhost lab for a dedicated native Debian VM",
+  "engines": { "node": ">=20" },
+  "dependencies": { "playwright": "1.62.1" }
+}
