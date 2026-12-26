@@ -1,4 +1,16 @@
-# Anonymous H40 sandbox and localhost barrier
+# H40 r2: Chrome/helper metadata only
+
+The owner authorizes publication of r2 and ONE free manual metadata-only run on a new standard GitHub-hosted Ubuntu24.04 VM. Chromium must NOT run. The published r1 archive/run51944093041 remain historical and spent. Current readiness checks and all eight historical lab files stay unchanged.
+
+`preflight.facts.fileMetadata.chrome` and `.helper` now include explicit observation/read status, lstat type, bounded numeric UID/GID, four-digit octal permission bits, expected metadata and finite mismatch reasons. Unknown/legacy/unreadable facts remain null/unknown. A symlink is identified without resolving its target. No path, owner name, target, raw error or arbitrary fields are published. The existing rootFile predicates and readiness checks do not use these diagnostic annotations: mode0777 still blocks. Diagnostics describe a predicate mismatch, not a proven OS denial or the actual metadata of the already completed r1 run.
+
+The workflow verifies checksums, runs only pure `metadata-only.test.cjs`, prepares the protected service and starts it once. There is NO npm install, browser download, Playwright import, fixture, localhost web server or old runner in the executed graph. The service imports `metadata-once.cjs`, Node builtins and hash-verified `preflight.cjs` only. Preflight uses fixed read-only file/package/profile/systemd queries; no Chrome or bare unshare command. Historical runner/lab/package files are source references and are not installed into the metadata service.
+
+Collection completion and complete file metadata are separate from `preflight.ready`. Fully observed0777 is diagnostic evidence despite readiness rejection. A known missing/access-denied observation can complete collection with incomplete metadata. `verified`, `barrierVerified`, `browserLaunchPermitted` and `browserAttempted` always remain false, including when preflight.ready is true. Exit0 means collection completed, never a browser-barrier or Commerce PASS. Original file permissions and readiness checks are not repaired or relaxed.
+
+Active pure checks: `node --test metadata-only.test.cjs`. Existing pure metadata/regression tests remain local checks. The nonroot/NNP1/cap0/private-loopback/read-only/cgroup controls and public-standard/manual/attempt1/5min/no-cache/no-artifact workflow policy below are preserved. No new login, payment, r5 reuse, working-session change, second dispatch or marker reset is authorized.
+
+## Historical full-barrier reference, not the r2 execution path
 
 Prepared for one manual GitHub Actions run. Not published, not executed on Linux, and not a claim that sandbox compatibility is already proven.
 

@@ -1,4 +1,4 @@
-name: H40 anonymous localhost sandbox barrier
+name: H40 Chrome helper metadata-only r2
 
 on:
   workflow_dispatch:
@@ -7,11 +7,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: h40-anonymous-barrier
+  group: h40-metadata-only-r2
   cancel-in-progress: false
 
 jobs:
-  anonymous:
+  metadata:
     # Public standard compute is free. Private/larger/container jobs are excluded.
     if: github.event_name == 'workflow_dispatch' && github.event.repository.private == false && github.run_attempt == '1'
     runs-on: ubuntu-24.04
@@ -22,27 +22,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Verify source and install locked Node dependencies
+      - name: Verify source and run pure metadata-only tests
         shell: bash
         run: |
           set -euo pipefail
           sha256sum --strict --check SHA256SUMS >/dev/null
-          umask 077
-          : > "$RUNNER_TEMP/h40-npm-user"
-          : > "$RUNNER_TEMP/h40-npm-global"
-          (umask 022; env -i PATH="$PATH" npm ci --ignore-scripts --omit=optional --no-audit --no-fund \
-            --registry=https://registry.npmjs.org --strict-ssl=true \
-            --userconfig="$RUNNER_TEMP/h40-npm-user" --globalconfig="$RUNNER_TEMP/h40-npm-global" \
-            --cache="$RUNNER_TEMP/h40-npm-cache")
+          node --test --test-reporter=tap metadata-only.test.cjs
 
-      - name: Prepare the dedicated anonymous service
+      - name: Prepare the protected metadata-only service
         shell: bash
         run: |
           set -euo pipefail
           h40_node=$(node -p 'process.execPath')
           sudo sh ./prepare-runner.sh "$h40_node"
 
-      - name: Run one private-loopback barrier
+      - name: Collect Chrome helper metadata once without a browser
         shell: bash
         run: sudo systemctl start h40-anon.service
 
@@ -59,6 +53,6 @@ jobs:
               printf '%s\n' '```'
             } >> "$GITHUB_STEP_SUMMARY"
           else
-            printf '%s\n' '{"verified":false,"reason":"service_result_unavailable","cleanupStatus":"unknown"}' | tee -a "$GITHUB_STEP_SUMMARY"
+            printf '%s\n' '{"mode":"metadata_only","verified":false,"collectionComplete":false,"browserLaunchPermitted":false,"browserAttempted":false,"barrierVerified":false,"reason":"service_result_unavailable"}' | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           sudo systemctl show h40-anon.service -p ActiveState -p SubState -p Result -p ExecMainStatus

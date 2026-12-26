@@ -4,6 +4,7 @@
 const fs=require('node:fs');
 const os=require('node:os');
 const {spawnSync}=require('node:child_process');
+const {types}=require('node:util');
 const VERSION=/^[0-9][A-Za-z0-9.+:~\-]{0,95}$/;
 const ENV=Object.freeze({PATH:'/usr/bin:/bin',HOME:'/var/lib/h40-anon',LANG:'C',LC_ALL:'C'});
 function safeCommand(file,args,timeout=2500) {
@@ -13,8 +14,55 @@ function safeCommand(file,args,timeout=2500) {
   } catch {return {status:null,stdout:'',timedOut:false,failed:true};}
 }
 function read(p) {try{return fs.readFileSync(p,'utf8').slice(0,65536);}catch{return '';}}
-function file(p) {try{const s=fs.lstatSync(p);return {regular:s.isFile(),uid:s.uid,gid:s.gid,mode:s.mode&0o7777};}
-  catch{return {regular:false,uid:null,gid:null,mode:null};}}
+function own(s,key) {
+  if(!s||typeof s!=='object'||types.isProxy(s)||Array.isArray(s))return undefined;
+  try {const d=Object.getOwnPropertyDescriptor(s,key);return d&&Object.hasOwn(d,'value')?d.value:undefined;}
+  catch {return undefined;}
+}
+function file(p,lstat=fs.lstatSync) {
+  try {
+    const s=lstat(p),regular=s.isFile();
+    return {regular,uid:s.uid,gid:s.gid,mode:s.mode&0o7777,
+      observed:true,readStatus:'ok',
+      type:regular?'regular_file':s.isSymbolicLink()?'symlink':s.isDirectory()?'directory':'other',
+      modeObserved:Number.isSafeInteger(s.mode)&&s.mode>=0&&s.mode<=0xffffffff};
+  } catch(e) {
+    const code=own(e,'code');
+    return {regular:false,uid:null,gid:null,mode:null,observed:false,type:'unknown',modeObserved:false,
+      readStatus:code==='ENOENT'?'not_found':code==='ENOTDIR'?'not_directory':
+        code==='EACCES'||code==='EPERM'?'access_denied':'unknown_error'};
+  }
+}
+function fileMetadata(s,role) {
+  if(role!=='chrome'&&role!=='helper')throw Error('invalid_file_role');
+  const expected={type:'regular_file',uid:0,gid:0,modeOctal:role==='chrome'?'0755':'4755'};
+  const observed=own(s,'observed');
+  const out={role,observed:typeof observed==='boolean'?observed:null,readStatus:'unknown',type:'unknown',
+    uid:null,gid:null,modeOctal:null,expected,matchesExpected:false,failureReasons:[]};
+  if(observed!==true) {
+    const status=own(s,'readStatus');
+    if(observed===false&&['not_found','not_directory','access_denied','unknown_error'].includes(status))out.readStatus=status;
+    out.failureReasons.push('metadata_unavailable');return out;
+  }
+  const status=own(s,'readStatus'),type=own(s,'type'),regular=own(s,'regular');
+  if(status==='ok')out.readStatus='ok';else out.failureReasons.push('read_status_unavailable');
+  if(['regular_file','symlink','directory','other'].includes(type))out.type=type;
+  if(out.type==='unknown')out.failureReasons.push('type_unavailable');
+  else if(out.type!=='regular_file')out.failureReasons.push('not_regular_file');
+  if(typeof regular!=='boolean'||regular!==(out.type==='regular_file'))out.failureReasons.push('type_inconsistent');
+  for(const key of ['uid','gid']) {
+    const v=own(s,key);
+    if(Number.isSafeInteger(v)&&v>=0&&v<=0xfffffffe) {
+      out[key]=v;if(v!==0)out.failureReasons.push(key+'_mismatch');
+    } else out.failureReasons.push(key+'_unavailable');
+  }
+  const mode=own(s,'mode');
+  if(own(s,'modeObserved')===true&&Number.isInteger(mode)&&mode>=0&&mode<=0o7777) {
+    out.modeOctal=mode.toString(8).padStart(4,'0');
+    if(out.modeOctal!==expected.modeOctal)out.failureReasons.push('mode_mismatch');
+  } else out.failureReasons.push('mode_unavailable');
+  out.matchesExpected=out.failureReasons.length===0;return out;
+}
 function rootFile(s,mode) {return s?.regular===true&&s.uid===0&&s.gid===0&&s.mode===mode;}
 function packageVersion(raw) {
   const m=typeof raw==='string'&&raw.match(/^google-chrome-stable\t([^\t\n]+)\tinstall ok installed\n?$/);
@@ -72,7 +120,8 @@ function assess(s) {
     facts:{platform:s.platform==='linux'?'linux':'other',arch:s.arch==='x64'?'x64':'other',uid:uid?s.uid:null,euid:uid?s.euid:null,
       nodeVersion:version,ubuntu2404:s.ubuntu2404===true,noNewPrivs:[0,1].includes(s.noNewPrivs)?s.noNewPrivs:null,
       seccomp:[0,1,2].includes(s.seccomp)?s.seccomp:null,memoryMiB:Number.isSafeInteger(s.memoryMiB)&&s.memoryMiB>=0?s.memoryMiB:null,
-      cpus:Number.isSafeInteger(s.cpus)&&s.cpus>=0?s.cpus:null,chromePackageVersion:checks.chromePackage?h.chromePackageVersion:null}};
+      cpus:Number.isSafeInteger(s.cpus)&&s.cpus>=0?s.cpus:null,chromePackageVersion:checks.chromePackage?h.chromePackageVersion:null,
+      fileMetadata:{chrome:fileMetadata(s.binary,'chrome'),helper:fileMetadata(s.helper,'helper')}}};
 }
 function preflight(io={}) {return assess((io.collect||collect)());}
-module.exports={ENV,safeCommand,packageVersion,collectHostFacts,collect,assess,preflight};
+module.exports={ENV,safeCommand,packageVersion,collectHostFacts,collect,assess,preflight,file,fileMetadata};

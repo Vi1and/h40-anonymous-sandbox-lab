@@ -25,10 +25,10 @@ h40_node_sha=${h40_node_sha%% *}
 "$h40_node" -e 'if(Number(process.versions.node.split(".")[0])<20)process.exit(1)' || die 'node20_required'
 cd "$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 sha256sum --strict --check SHA256SUMS >/dev/null || die 'source_checksum_mismatch'
-"$h40_node" -e 'if(!require("./run-once.cjs").verifyInputs())process.exit(1)' || die 'source_or_dependency_mismatch'
+"$h40_node" -e 'if(!require("./metadata-once.cjs").verifyInputs())process.exit(1)' || die 'metadata_source_mismatch'
 useradd --system --user-group --create-home --home-dir /var/lib/h40-anon --shell /usr/sbin/nologin h40-anon
 chmod 0700 /var/lib/h40-anon
-install -d -m 0755 /opt/h40-anon /opt/h40-anon/lab /opt/h40-anon/node_modules
+install -d -m 0755 /opt/h40-anon
 install -m 0755 "$h40_node" /opt/h40-anon/runtime-node
 [ "$(stat -c %u /opt/h40-anon/runtime-node)" = 0 ] || die 'owned_node_uid_mismatch'
 [ "$(stat -c %a /opt/h40-anon/runtime-node)" = 755 ] || die 'owned_node_mode_mismatch'
@@ -37,11 +37,7 @@ h40_copy_sha=${h40_copy_sha%% *}
 h40_after_sha=$(sha256sum -- "$h40_node")
 h40_after_sha=${h40_after_sha%% *}
 [ "$h40_node_sha" = "$h40_copy_sha" ] && [ "$h40_node_sha" = "$h40_after_sha" ] || die 'node_changed_during_copy'
-for source in package.json package-lock.json lab-manifest.json preflight.cjs run-once.cjs h40-anon.service; do install -m 0644 "$source" "/opt/h40-anon/$source"; done
-for source in fixture.cjs fixture.test.cjs launch-diagnostics.cjs launch-diagnostics.test.cjs request-evidence.cjs request-evidence.test.cjs verdict.cjs verdict.test.cjs; do install -m 0644 "lab/$source" "/opt/h40-anon/lab/$source"; done
-# npm ci happened without scripts in the unprivileged workflow setup step.
-# Copy its exact two locked modules with readable root-owned destination modes.
-(umask 022; cp -R -- node_modules/playwright node_modules/playwright-core /opt/h40-anon/node_modules/)
+for source in metadata-inputs.json preflight.cjs metadata-once.cjs h40-anon.service; do install -m 0644 "$source" "/opt/h40-anon/$source"; done
 /opt/h40-anon/runtime-node -e 'const fs=require("node:fs"),p=require("/opt/h40-anon/preflight.cjs");fs.writeFileSync("/opt/h40-anon/host-facts.json",JSON.stringify(p.collectHostFacts()),{flag:"wx",mode:0o644});'
 chmod 0644 /opt/h40-anon/host-facts.json
 systemd-analyze verify /opt/h40-anon/h40-anon.service

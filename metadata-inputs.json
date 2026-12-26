@@ -1,0 +1,10 @@
+{
+  "purpose": "metadata-only preflight source",
+  "files": [
+    {
+      "path": "preflight.cjs",
+      "bytes": 8648,
+      "sha256": "26096d4f5daecb05f590a5eb5162269f1c8eee8b3cf4fc681222e2c2e25f559e"
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 [Unit]
-Description=H40 anonymous GitHub-hosted VM barrier - one attempt
-ConditionPathIsDirectory=/opt/h40-anon/lab
+Description=H40 Chrome/helper metadata only - one attempt, no browser
+ConditionPathExists=/opt/h40-anon/metadata-once.cjs
 
 [Service]
 Type=oneshot
 User=h40-anon
 Group=h40-anon
 WorkingDirectory=/opt/h40-anon
-ExecStart=/opt/h40-anon/runtime-node /opt/h40-anon/run-once.cjs
+ExecStart=/opt/h40-anon/runtime-node /opt/h40-anon/metadata-once.cjs
 StateDirectory=h40-anon
 StateDirectoryMode=0700
 UMask=0077
