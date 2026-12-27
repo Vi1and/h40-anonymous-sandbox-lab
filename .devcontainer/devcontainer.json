@@ -1,0 +1,15 @@
+{
+  "name": "H40 R15 read-only preflight",
+  "image": "mcr.microsoft.com/devcontainers/universal:noble",
+  "remoteUser": "codespace",
+  "updateRemoteUserUID": false,
+  "customizations": {
+    "codespaces": {
+      "disableAutomaticConfiguration": true
+    }
+  },
+  "forwardPorts": [],
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  }
+}
