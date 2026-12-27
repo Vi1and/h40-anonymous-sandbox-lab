@@ -1,13 +1,13 @@
-# H40 r6 GitHub Actions metadata-only package
+# H40 R7: local CI package preparation only
 
-Current authorization is LOCAL preparation and synthetic verification only. Publication, a push and ONE future manual CI run require the owner's separate explicit approval. Do not dispatch, push, install a package, start a browser/helper, sign in, call a provider, reuse r5, or change Desk/Cloud/working sessions.
+Current user authorizes preparation of this NEW local package and synthetic checks only. Do not publish, push, dispatch CI, install packages, execute Chrome/helper/collector CLI/service/setup, sign in, reuse r5, or operate Desk, test windows or Cloud. Preserve all old R6/R7 source directories, archives, spent runs and evidence.
 
-This new directory is the only mutable package scope. Preserve all old r1-r4 directories, archives, spent runs and evidence. The preview .NET/Node bundle is not part of this package.
+Only this directory is mutable package scope. Copy the reviewed R7 collector/hash/tests/helper byte-for-byte; never alter their behavior to make packaging pass. This package contains anonymous metadata code only, no preview, SDK module, credentials, profiles, account/order/session data, dependency installer, cache or artifact upload.
 
-The future job uses only a standard public-repository ubuntu-24.04 runner, first manual workflow run and first attempt, with read-only contents permission. No automatic triggers, inputs, secrets, setup/download action, npm install, browser installer, cache, artifact upload, larger/private/container runner or automatic retry.
+Prepare a future NEW standard public ubuntu-24.04 runner with a NEW R7 manual-only workflow. No automatic triggers/inputs, private/larger/container runner, retries, or reuse of the spent R6 workflow. Contents permission read-only, pinned checkout, first workflow run and first attempt only.
 
-Runtime JavaScript is exactly collect-machine.cjs -> bounded-hash.cjs -> Node builtins. The dedicated nonroot systemd service has NNP, empty capabilities, private network, read-only source, resource/time limits and an exclusive spent marker. Shell setup copies only new service-owned files and the existing Node 22 binary; it must not change stock files or protections. No Chrome version command or historical preflight may run.
+Retain nonroot systemd service with NNP, empty capabilities, private network, read-only source, bounded resources/time, owned0700state and an exclusive spent marker before collection. Setup may only create future new service paths/account and verified root-owned0755 copy of stock Node22. Root executes only the sealed copy after before/copy/after SHA checks, through env-i. Never chmod/chown stock Chrome/helper or change security protections, registries, locks, TLS/CA, package state or sandbox.
 
-Unknown, inaccessible, missing, changed or symlink inventory stays explicit and cannot authorize installation or a browser. Never chmod/chown the stock Chrome/helper, change AppArmor/sysctl/seccomp/TLS/CA, clear package registries, or grant permission based on a hash. All permission flags remain false.
+Runtime graph exactly collector -> bounded-hash -> builtins. All eight install/browser/Commerce/readiness flags false, semanticHookAudit not_performed; coordination lock state remains unknown. Limits remain handler1024/others256/shared1536/listing16384/public512KiB and reviewed per-file read bounds.
 
-Publish only bounded finite metadata. No file bodies, arbitrary paths/names, ENV values, account/profile/session material, raw errors or credentials. Read the future report from the job log/summary; it is not an artifact upload. A completed collection is not a semantic audit, browser barrier, Commerce authorization or quote result.
+Local checks use pure synthetic I/O, source hashes and syntax parsers only. Do not execute workflow shell bodies, service, setup or collector CLI. Publishable evidence remains finite roles/ordinals/metadata/hash/counts; no paths/names/bodies/ENV/raw errors/credentials. A source ZIP and manifest are review artifacts, not authorization for publication or a new run.

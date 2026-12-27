@@ -2,7 +2,8 @@
 // Future VM metadata ONLY. No child_process, browser, network, ENV or installation ports.
 const fs=require('node:fs');
 const {identity,readStableFile,readBoundedText,readPseudo}=require('./bounded-hash.cjs');
-const ONE_MIB=1024*1024,MAX_ENTRIES=256,MAX_PUBLIC_BYTES=512*1024;
+const ONE_MIB=1024*1024,MAX_ENTRIES=256,MAX_HANDLER_ENTRIES=1024,
+  MAX_DIRECTORY_RECORDS=6*MAX_ENTRIES,MAX_PUBLIC_BYTES=512*1024;
 const FIXED={
   chrome_defaults:['/etc/default/google-chrome'],
   apt_main:['/etc/apt/apt.conf'],dpkg_main:['/etc/dpkg/dpkg.cfg'],
@@ -34,21 +35,27 @@ function finiteStat(s) {
     sizeBytes:number(s.size,Number.MAX_SAFE_INTEGER)};
 }
 function observe(path,role,ordinal,io) {
+  const coordinationLock=role==='trigger_registry'&&ordinal===3&&path==='/var/lib/dpkg/triggers/Lock';
+  const lockFields=coordinationLock?{contentReadAttempted:false,contentState:'not_read',lockState:'unknown'}:{};
   let metadata,before;
   try {const s=(io.stat||fs.lstatSync)(path);metadata=finiteStat(s);before=identity(s);}
-  catch(e) {return {role,ordinal,status:e?.code==='ENOENT'?'absent':'unavailable',type:'unknown',uid:null,gid:null,modeOctal:null,sizeBytes:null,sha256:null};}
-  if(metadata.type!=='regular_file')return {role,ordinal,status:'nonregular_not_followed',...metadata,sha256:null};
+  catch(e) {return {role,ordinal,status:e?.code==='ENOENT'?'absent':'unavailable',type:'unknown',uid:null,gid:null,modeOctal:null,sizeBytes:null,sha256:null,...lockFields};}
+  if(metadata.type!=='regular_file')return {role,ordinal,status:'nonregular_not_followed',...metadata,sha256:null,...lockFields};
+  if(coordinationLock&&(!before||Object.values(metadata).some(v=>v===null)))
+    return {role,ordinal,status:'metadata_unavailable',...metadata,sha256:null,...lockFields};
   const bound=role==='browser_payload'?512*ONE_MIB:role==='system_targets'?32*ONE_MIB:8*ONE_MIB;
   const pseudo=role==='stock_protection'&&ordinal>1;
-  const result=pseudo?readPseudo(path,io):readStableFile(path,bound,io);
+  // Coordination metadata does not require opening the lock or imply a lock-free state.
+  const result=coordinationLock?null:pseudo?readPseudo(path,io):readStableFile(path,bound,io);
   let same=false;
   try {const after=identity((io.stat||fs.lstatSync)(path));same=before!==null&&after!==null&&Object.keys(before).every(k=>before[k]===after[k]);}catch{}
-  if(!same)return {role,ordinal,status:'changed',...metadata,sha256:null};
+  if(!same)return {role,ordinal,status:'changed',...metadata,sha256:null,...lockFields};
+  if(coordinationLock)return {role,ordinal,status:'coordination_metadata_observed',...metadata,sha256:null,...lockFields};
   if(pseudo)return {role,ordinal,status:result.status==='read'?'snapshot_read':result.status,...metadata,
     sha256:null,snapshotSha256:result.status==='read'?result.sha256:null};
   return {role,ordinal,status:result.status,...metadata,sha256:result.sha256};
 }
-function scan(directory,io) {
+function scan(directory,io,limit) {
   let names;
   try {
     const s=(io.stat||fs.lstatSync)(directory.path);
@@ -58,8 +65,8 @@ function scan(directory,io) {
       return {status:'listing_unavailable',names:[],skippedCount:0};
     const selected=names.filter(directory.match).sort();
     if(new Set(selected).size!==selected.length)return {status:'listing_unavailable',names:[],skippedCount:0};
-    return {status:selected.length>MAX_ENTRIES?'truncated':'listed',names:selected.slice(0,MAX_ENTRIES),
-      skippedCount:Math.min(16384,Math.max(0,selected.length-MAX_ENTRIES))};
+    return {status:selected.length>limit?'truncated':'listed',names:selected.slice(0,limit),
+      skippedCount:Math.min(16384,Math.max(0,selected.length-limit))};
   } catch(e) {return {status:e?.code==='ENOENT'?'absent':'listing_unavailable',names:[],skippedCount:0};}
 }
 function packageState(io) {
@@ -95,13 +102,18 @@ function processProtection(io) {
 function collect(io={}) {
   const files=[],directories=[];
   for(const [role,paths] of Object.entries(FIXED))paths.forEach((p,i)=>files.push(observe(p,role,i+1,io)));
+  let remainingDirectoryRecords=MAX_DIRECTORY_RECORDS;
   for(const directory of DIRECTORIES) {
-    const listing=scan(directory,io);
+    const roleLimit=directory.role==='registered_trigger_handlers'?MAX_HANDLER_ENTRIES:MAX_ENTRIES;
+    const listing=scan(directory,io,Math.min(roleLimit,remainingDirectoryRecords));
+    remainingDirectoryRecords-=listing.names.length;
     directories.push({role:directory.role,status:listing.status,count:listing.names.length,skippedCount:listing.skippedCount});
     listing.names.forEach((name,i)=>files.push(observe(directory.path+'/'+name,directory.role,i+1,io)));
   }
   const state=packageState(io),protection=processProtection(io);
-  const complete=files.every(f=>['hashed','snapshot_read','absent','nonregular_not_followed'].includes(f.status))
+  const complete=files.every(f=>f.role==='trigger_registry'&&f.ordinal===3
+    ?f.status==='coordination_metadata_observed'
+    :['hashed','snapshot_read','absent','nonregular_not_followed'].includes(f.status))
     &&directories.every(d=>['listed','absent'].includes(d.status))&&state.status==='observed'
     &&Object.values(protection).every(v=>v!==null);
   return {schemaVersion:1,mode:'new_vm_metadata_only',collectionComplete:complete,
@@ -109,6 +121,7 @@ function collect(io={}) {
     commerceReady:false,quoteVerified:false,semanticHookAudit:'not_performed',
     runtimeIdentityVerified:false,freshVmVerified:false,files,directories,packageState:state,processProtection:protection,
     unknowns:['new_vm_identity','transitive_hook_semantics','system_target_dependencies','package_authentication_on_new_vm',
+      'dpkg_coordination_lock_state',
       'same_version_reinstall_plan','sandbox_runtime','microsoft_commerce_auth','fresh_80_quote']};
 }
 if(require.main===module) {

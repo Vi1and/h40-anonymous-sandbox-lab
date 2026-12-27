@@ -1,10 +1,10 @@
 {
-  "name": "h40-github-actions-metadata-r6",
+  "name": "h40-github-actions-metadata-r7",
   "version": "1.0.0",
   "private": true,
   "description": "Read-only machine metadata; local preparation, no runtime permission",
   "engines": { "node": "22.x" },
-  "scripts": { "test": "node --test bounded-hash.test.cjs collect-machine.test.cjs package-safety.test.cjs" },
+  "scripts": { "test": "node --test bounded-hash.test.cjs collect-machine.test.cjs collector-r7-regression.test.cjs package-safety.test.cjs" },
   "dependencies": {},
   "devDependencies": {}
 }

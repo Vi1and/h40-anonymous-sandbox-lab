@@ -11,21 +11,22 @@
     "bounded-hash.cjs"
   ],
   "collectorPins": {
-    "collect-machine.cjs": "145db3e94b7891babc4d34c21a5e8b46369c65ce182bf30e764757b6eb739408",
-    "bounded-hash.cjs": "5dc5b0ea2809036edfd4971ac6f27ceb2bcd6dcd66804ab4d7326585bccf656f"
+    "collect-machine.cjs": "6c0838a9ea96804a9c1d39cd7b1453d20e7daab752c011409aa75d27188e828b",
+    "bounded-hash.cjs": "5dc5b0ea2809036edfd4971ac6f27ceb2bcd6dcd66804ab4d7326585bccf656f",
+    "collector-r7-regression.test.cjs": "2db4f61a817532dc5c4cfb9a63911f24262ff6b791461b7b7dc78dcd925b96dd"
   },
   "checkoutPin": "11d5960a326750d5838078e36cf38b85af677262",
-  "sourceFiles": 12,
+  "sourceFiles": 13,
   "files": [
     {
-      "path": ".github/workflows/h40-metadata-r6.yml",
-      "bytes": 4247,
-      "sha256": "2c725d6a10b2abdd92c2e5f9c97074b8c914a0b4b8baa8ed2e95d036105766df"
+      "path": ".github/workflows/h40-metadata-r7.yml",
+      "bytes": 4280,
+      "sha256": "c8968e2a88d50caf4245634206bc4d4eff297f38e7c82a30b9f89d12a8122b06"
     },
     {
       "path": "AGENTS.md",
-      "bytes": 1943,
-      "sha256": "180460a4b2e938b20d697744a116aceaf2f2d9b8873c6002cac70c28c06d1288"
+      "bytes": 2172,
+      "sha256": "de593979b76df90cf2c96a0b4a71b7eca4850ae8d60e6ab21a9f0aa3aa6ee08d"
     },
     {
       "path": "bounded-hash.cjs",
@@ -39,8 +40,8 @@
     },
     {
       "path": "collect-machine.cjs",
-      "bytes": 8643,
-      "sha256": "145db3e94b7891babc4d34c21a5e8b46369c65ce182bf30e764757b6eb739408"
+      "bytes": 9748,
+      "sha256": "6c0838a9ea96804a9c1d39cd7b1453d20e7daab752c011409aa75d27188e828b"
     },
     {
       "path": "collect-machine.test.cjs",
@@ -48,29 +49,34 @@
       "sha256": "05cc6154911cca4d628c7ef5f994fd41b272de3afd0d3a57447f3f2bd5137345"
     },
     {
-      "path": "h40-metadata-r6.service",
+      "path": "collector-r7-regression.test.cjs",
+      "bytes": 12809,
+      "sha256": "2db4f61a817532dc5c4cfb9a63911f24262ff6b791461b7b7dc78dcd925b96dd"
+    },
+    {
+      "path": "h40-metadata-r7.service",
       "bytes": 902,
-      "sha256": "7bfd57dd9a136880c1456e85ce05a6d9496f229aeeaf791bb53e0a45054be761"
+      "sha256": "90890e365eb49b16b6f378a0236404c6fd61379187b75fbb28085ce6e9ca5d0a"
     },
     {
       "path": "package-safety.test.cjs",
-      "bytes": 5930,
-      "sha256": "71b57d1fc0bb097e8ba32a7f6d08e26c5b555757bc9cc8d34ddd00e155640e41"
+      "bytes": 6751,
+      "sha256": "88ae6c828287c72e3b756e5ee94f5797d8455ca4578d6d95010ae4372980be5e"
     },
     {
       "path": "package.json",
-      "bytes": 368,
-      "sha256": "ccc429c78b2b69cbac810c50eaae8ff61edf0f789746a10cf803569f298787c1"
+      "bytes": 401,
+      "sha256": "0d73405d516b928731325d4d51796a47a8be3d872a41ba44d609a68e517e41ff"
     },
     {
       "path": "prepare-runner.sh",
       "bytes": 3285,
-      "sha256": "9b62c775a46fe10ee7cf3f4fb8f106c9cf27ea73458219577a556eb669d29bd9"
+      "sha256": "f1fb8db23b72bdbcfaae2e30a230962ab61682fcad7c479046660278a0eba502"
     },
     {
       "path": "README.md",
-      "bytes": 3424,
-      "sha256": "777672b5004d3834cb10f2fd3abf5e02745e2a276a63f376c57d83555ffb68c6"
+      "bytes": 4189,
+      "sha256": "70351cb7fb49f9291531b0c91c934373ed762619a9a4704feaa29a4eae6e32b0"
     },
     {
       "path": "synthetic-io.cjs",
