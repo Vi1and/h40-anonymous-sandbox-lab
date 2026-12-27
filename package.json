@@ -1,8 +1,10 @@
 {
-  "name": "h40-native-vm-anon",
+  "name": "h40-github-actions-metadata-r6",
   "version": "1.0.0",
   "private": true,
-  "description": "Independent anonymous H40 localhost lab for a dedicated native Debian VM",
-  "engines": { "node": ">=20" },
-  "dependencies": { "playwright": "1.62.1" }
+  "description": "Read-only machine metadata; local preparation, no runtime permission",
+  "engines": { "node": "22.x" },
+  "scripts": { "test": "node --test bounded-hash.test.cjs collect-machine.test.cjs package-safety.test.cjs" },
+  "dependencies": {},
+  "devDependencies": {}
 }

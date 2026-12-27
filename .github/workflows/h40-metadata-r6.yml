@@ -1,0 +1,51 @@
+{
+  "name": "H40 r6 read-only machine metadata",
+  "on": {
+    "workflow_dispatch": {}
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "h40-machine-metadata-r6-first-run",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "metadata": {
+      "if": "${{ github.event_name == 'workflow_dispatch' && github.event.repository.private == false && github.event.repository.visibility == 'public' && github.run_attempt == '1' && github.run_number == 1 }}",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 5,
+      "steps": [
+        {
+          "name": "Read the approved metadata source",
+          "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "with": {
+            "persist-credentials": false,
+            "fetch-depth": 1
+          }
+        },
+        {
+          "name": "Verify checksums and pure synthetic tests",
+          "shell": "bash",
+          "run": "set -euo pipefail\nsha256sum --strict --check SHA256SUMS >/dev/null\nnode -e 'if(Number(process.versions.node.split(\".\")[0])!==22)process.exit(1)'\nnode --test --test-reporter=tap bounded-hash.test.cjs collect-machine.test.cjs package-safety.test.cjs"
+        },
+        {
+          "name": "Prepare a new protected metadata service",
+          "shell": "bash",
+          "run": "set -euo pipefail\nh40_node=$(node -p 'process.execPath')\nsudo sh ./prepare-runner.sh \"$h40_node\""
+        },
+        {
+          "name": "Collect metadata once without executing inventory targets",
+          "shell": "bash",
+          "run": "sudo systemctl start h40-metadata-r6.service"
+        },
+        {
+          "name": "Read bounded finite JSON into log and summary",
+          "if": "always()",
+          "shell": "bash",
+          "run": "set -euo pipefail\numask 077\nh40_report=$(mktemp)\ntrap 'rm -f -- \"$h40_report\"' EXIT\nif sudo test -x /opt/h40-metadata-r6/runtime-node; then\n  sudo /usr/bin/env -i PATH=/usr/bin:/bin /opt/h40-metadata-r6/runtime-node > \"$h40_report\" <<'H40_REPORT_NODE'\nconst fs=require('node:fs');\nconst file='/var/lib/h40-metadata-r6/result.json',limit=512*1024;\nconst flags=['installationAllowed','installationPerformed','browserLaunchPermitted','browserAttempted','commerceReady','quoteVerified','runtimeIdentityVerified','freshVmVerified'];\nconst fallback={schemaVersion:1,mode:'new_vm_metadata_only',collectionComplete:false,status:'service_result_unavailable',semanticHookAudit:'not_performed'};\nfor(const flag of flags)fallback[flag]=false;\nlet out=fallback,fd;\ntry{\n fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);\n const st=fs.fstatSync(fd),dir=fs.lstatSync('/var/lib/h40-metadata-r6');\n if(!st.isFile()||st.size<1||st.size>limit||st.uid===0||st.uid!==dir.uid||(st.mode&0o777)!==0o600)throw Error('metadata');\n const bytes=Buffer.alloc(limit+1);let count=0;\n while(count<bytes.length){const n=fs.readSync(fd,bytes,count,bytes.length-count,count);if(n===0)break;count+=n;}\n if(count!==st.size||count>limit)throw Error('bound');\n const value=JSON.parse(bytes.subarray(0,count).toString('utf8'));\n if(value.schemaVersion!==1||value.mode!=='new_vm_metadata_only'||flags.some(k=>value[k]!==false))throw Error('projection');\n out=value;\n}catch{}finally{if(fd!==undefined)try{fs.closeSync(fd);}catch{}}\nlet json=JSON.stringify(out);if(Buffer.byteLength(json)+1>limit)json=JSON.stringify(fallback);\nprocess.stdout.write(json+'\\n');\nH40_REPORT_NODE\nelse\n  printf '%s\\n' '{\"schemaVersion\":1,\"mode\":\"new_vm_metadata_only\",\"collectionComplete\":false,\"status\":\"service_unavailable\",\"installationAllowed\":false,\"installationPerformed\":false,\"browserLaunchPermitted\":false,\"browserAttempted\":false,\"commerceReady\":false,\"quoteVerified\":false,\"runtimeIdentityVerified\":false,\"freshVmVerified\":false}' > \"$h40_report\"\nfi\ncat \"$h40_report\"\n{\n printf '%s\\n' '```json'\n cat \"$h40_report\"\n printf '%s\\n' '```'\n} >> \"$GITHUB_STEP_SUMMARY\"\nif sudo systemctl show h40-metadata-r6.service -p ActiveState -p SubState -p Result -p ExecMainStatus 2>/dev/null; then :; else\n printf '%s\\n' '{\"service\":\"unavailable\"}'\nfi"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+[Unit]
+Description=H40 r6 read-only machine metadata - one attempt, no browser
+ConditionPathExists=/opt/h40-metadata-r6/collect-machine.cjs
+
+[Service]
+Type=oneshot
+User=h40-metadata-r6
+Group=h40-metadata-r6
+WorkingDirectory=/opt/h40-metadata-r6
+ExecStart=/bin/sh -c 'set -euC; umask 077; echo h40_metadata_r6_spent > /var/lib/h40-metadata-r6/metadata-attempt-spent; exec /opt/h40-metadata-r6/runtime-node /opt/h40-metadata-r6/collect-machine.cjs --collect-metadata-only > /var/lib/h40-metadata-r6/result.json'
+StateDirectory=h40-metadata-r6
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/h40-metadata-r6
+MemoryMax=2G
+CPUQuota=200%
+TasksMax=256
+TimeoutStartSec=90s
+TimeoutStopSec=5s
+KillMode=control-group
+Restart=no
+StandardOutput=null
+StandardError=null
